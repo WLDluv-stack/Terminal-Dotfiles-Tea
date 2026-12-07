@@ -20,7 +20,7 @@ En una máquina nueva, solo son tres pasos:
 ```bash
 git clone https://github.com/WLDluv-stack/cajeta-dotfiles.git ~/dotfiles
 cd ~/dotfiles
-./install.sh
+bash install.sh
 ```
 
 Después recarga la terminal:
@@ -29,7 +29,7 @@ Después recarga la terminal:
 source ~/.zshrc
 ```
 
-> El instalador crea *symlinks* hacia el repositorio. Si el destino ya existe, lo respalda en una carpeta con fecha y hora en `~/.local/share/dotfiles-backup/`. Puedes previsualizar los cambios sin tocar nada con `./install.sh --dry-run`.
+> El instalador crea *symlinks* hacia el repositorio. Si el destino ya existe, lo respalda en una carpeta con fecha y hora en `~/.local/share/dotfiles-backup/`. Puedes previsualizar los cambios sin tocar nada con `bash install.sh --dry-run`. El archivo no tiene permiso de ejecución en el repo, por eso se corre con `bash install.sh`.
 
 ## 📦 Qué incluye
 
@@ -59,11 +59,11 @@ source ~/.zshrc
 - **sudo**, para instalar los paquetes del sistema.
 - Conexión a internet (paquetes, Oh My Zsh y la fuente).
 
-El instalador detecta la distro (Void, Debian/Ubuntu/Mint, Arch/CachyOS/Manjaro) e instala **zsh, git, curl, kitty, neovim, btop y cmus** con su gestor de paquetes, además de **Oh My Zsh** y el tema **Powerlevel10k** si faltan. Neovim debe ser >= 0.9 para LazyVim. `fastfetch` se instala si está disponible en la distro (en Debian/Ubuntu viejos no está en los repositorios y hay que instalarlo a mano). Con `./install.sh --sin-paquetes` se salta la instalación de paquetes.
+El instalador detecta la distro — Void (xbps), Debian/Ubuntu y derivadas como Mint, Kali o MX (apt), Arch y derivadas como Artix, CachyOS o Manjaro (pacman), Fedora y RHEL/Alma/Rocky (dnf, con EPEL), openSUSE (zypper), Alpine (apk) y Gentoo (emerge) — e instala **zsh, git, curl, kitty, neovim, btop y cmus** con su gestor de paquetes, además de **Oh My Zsh** y el tema **Powerlevel10k** si faltan. Neovim debe ser >= 0.9 para LazyVim. `fastfetch` se instala si está disponible en la distro (en Debian/Ubuntu viejos no está en los repositorios y hay que instalarlo a mano). Con `bash install.sh --sin-paquetes` se salta la instalación de paquetes.
 
 ## 🔧 Cómo funciona `install.sh`
 
-1. Instala los paquetes del sistema según la distro (Void: xbps, Debian/Ubuntu/Mint: apt, Arch/CachyOS/Manjaro: pacman).
+1. Instala los paquetes del sistema según la distro (Void: xbps, Debian/Ubuntu y derivadas: apt, Arch y derivadas incl. Artix: pacman, Fedora/RHEL: dnf, openSUSE: zypper, Alpine: apk, Gentoo: emerge).
 2. Instala Oh My Zsh si falta (con `KEEP_ZSHRC=yes`, sin tocar tu `.zshrc`); el tema Powerlevel10k y los plugins ya vienen en el repo.
 3. Enlaza cada archivo y carpeta con symlinks hacia el repositorio, así que editar un archivo en `~/dotfiles` actualiza tu configuración al instante. Lo que enlaza:
 

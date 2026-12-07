@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
 # install.sh — Restaura los dotfiles creando symlinks hacia este directorio.
-# Uso:  ./install.sh               (modo normal)
-#       ./install.sh --dry-run     (solo muestra lo que haría; --dry también vale)
-#       ./install.sh --sin-paquetes (no instala paquetes del sistema)
+# Uso:  bash install.sh               (modo normal)
+#       bash install.sh --dry-run     (solo muestra lo que haría; --dry también vale)
+#       bash install.sh --sin-paquetes (no instala paquetes del sistema)
 #
 set -euo pipefail
 
@@ -52,6 +52,8 @@ link() {
 }
 
 # Gestor de paquetes según la distro (vacío si no se reconoce).
+# Artix no trae ID_LIKE en su /etc/os-release, así que va por ID explícito;
+# si /etc/os-release no dice nada, se busca el gestor instalado.
 detect_pm() {
     local id="" like=""
     if [[ -f /etc/os-release ]]; then
@@ -60,14 +62,34 @@ detect_pm() {
     fi
     case "$id" in
         void) echo xbps; return ;;
-        debian|ubuntu|linuxmint|pop|zorin|elementary) echo apt; return ;;
-        arch|cachyos|manjaro|endeavouros|garuda) echo pacman; return ;;
+        debian|ubuntu|linuxmint|pop|zorin|elementary|kali|mx|devuan|neon|raspbian) echo apt; return ;;
+        arch|artix|cachyos|manjaro|endeavouros|garuda|arcolinux|parabola|archarm) echo pacman; return ;;
+        fedora|rhel|centos|almalinux|rocky|ol) echo dnf; return ;;
+        opensuse-tumbleweed|opensuse-leap|opensuse|sles) echo zypper; return ;;
+        alpine) echo apk; return ;;
+        gentoo) echo emerge; return ;;
     esac
     case "$like" in
         *debian*|*ubuntu*) echo apt; return ;;
         *arch*) echo pacman; return ;;
+        *fedora*|*rhel*) echo dnf; return ;;
+        *suse*) echo zypper; return ;;
+        *alpine*) echo apk; return ;;
+        *gentoo*) echo emerge; return ;;
     esac
+    command -v xbps-install >/dev/null 2>&1 && { echo xbps; return; }
+    command -v apt-get >/dev/null 2>&1 && { echo apt; return; }
+    command -v pacman >/dev/null 2>&1 && { echo pacman; return; }
+    command -v dnf >/dev/null 2>&1 && { echo dnf; return; }
+    command -v zypper >/dev/null 2>&1 && { echo zypper; return; }
+    command -v apk >/dev/null 2>&1 && { echo apk; return; }
+    command -v emerge >/dev/null 2>&1 && { echo emerge; return; }
     echo ""
+}
+
+# ID de la distro (para decidir EPEL en RHEL y derivados).
+os_id() {
+    grep -m1 '^ID=' /etc/os-release 2>/dev/null | cut -d= -f2- | tr -d '"' || true
 }
 
 echo "Dotfiles: $DOTFILES_DIR"
@@ -81,8 +103,15 @@ if [[ "$NO_PKGS" == false ]]; then
     PM="$(detect_pm)"
     if [[ -z "$PM" ]]; then
         echo "Distro no reconocida: no se instalarán paquetes."
+        echo "Soportadas: Void (xbps), Debian/Ubuntu y derivadas (apt),"
+        echo "Arch y derivadas incl. Artix (pacman), Fedora y RHEL/Alma/Rocky (dnf),"
+        echo "openSUSE (zypper), Alpine (apk) y Gentoo (emerge)."
         echo "Instala a mano: zsh git curl kitty neovim btop cmus fastfetch"
     else
+        # Gentoo usa nombres de paquete distintos (átomos).
+        if [[ "$PM" == "emerge" ]]; then
+            PKGS="app-shells/zsh dev-vcs/git net-misc/curl x11-terms/kitty app-editors/neovim app-misc/btop media-sound/cmus"
+        fi
         SUDO=""
         if [[ "$(id -u)" -ne 0 ]]; then
             if command -v sudo >/dev/null 2>&1; then
@@ -113,6 +142,28 @@ if [[ -n "$PM" ]]; then
             pacman)
                 $SUDO pacman -Sy --noconfirm $PKGS || echo "aviso: no se pudieron instalar todos los paquetes."
                 $SUDO pacman -Sy --noconfirm fastfetch 2>/dev/null || echo "aviso: fastfetch no está disponible; instálalo a mano si lo quieres."
+                ;;
+            dnf)
+                # RHEL y derivados necesitan EPEL para kitty, cmus, btop y fastfetch.
+                if [[ "$(os_id)" != "fedora" ]]; then
+                    $SUDO dnf install -y epel-release 2>/dev/null || true
+                fi
+                $SUDO dnf install -y $PKGS || echo "aviso: no se pudieron instalar todos los paquetes."
+                $SUDO dnf install -y fastfetch 2>/dev/null || echo "aviso: fastfetch no está disponible; instálalo a mano si lo quieres."
+                ;;
+            zypper)
+                $SUDO zypper --non-interactive refresh 2>/dev/null || true
+                $SUDO zypper --non-interactive install -y $PKGS || echo "aviso: no se pudieron instalar todos los paquetes."
+                $SUDO zypper --non-interactive install -y fastfetch 2>/dev/null || echo "aviso: fastfetch no está disponible; instálalo a mano si lo quieres."
+                ;;
+            apk)
+                $SUDO apk update || echo "aviso: no se pudo actualizar la lista de paquetes."
+                $SUDO apk add --no-cache $PKGS || echo "aviso: no se pudieron instalar todos los paquetes."
+                $SUDO apk add --no-cache fastfetch 2>/dev/null || echo "aviso: fastfetch no está disponible; instálalo a mano si lo quieres."
+                ;;
+            emerge)
+                $SUDO emerge --ask=n --quiet $PKGS || echo "aviso: no se pudieron instalar todos los paquetes."
+                $SUDO emerge --ask=n --quiet app-misc/fastfetch 2>/dev/null || echo "aviso: fastfetch no está disponible; instálalo a mano si lo quieres."
                 ;;
         esac
     fi
