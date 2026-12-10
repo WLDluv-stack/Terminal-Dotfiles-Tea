@@ -10,7 +10,7 @@ CONFIRM=true
 [[ "${1:-}" == "--si" ]] && CONFIRM=false
 
 if [[ "$CONFIRM" == true ]]; then
-    read -r -p "Quitar los enlaces de los dotfiles y restaurar el respaldo más reciente? [s/N] " ans
+    read -r -p "Quitar los enlaces de los dotfiles y restaurar el respaldo más reciente? [s/N] " ans || ans=""
     if [[ ! "$ans" =~ ^[sS]$ ]]; then
         echo "Cancelado."
         exit 0
@@ -45,4 +45,4 @@ if [[ -n "${LATEST:-}" ]]; then
 else
     echo "No hay respaldo que restaurar."
 fi
-echo "Listo. Los paquetes y Oh My Zsh no se desinstalan."
+echo "Listo. Los paquetes y Oh My Zsh no se desinstalan, y la shell por defecto no se cambia (si es zsh, sigue siéndolo)."

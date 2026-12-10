@@ -27,6 +27,10 @@ BACKED_UP=0
 # no se toca.
 link() {
     local src="$1" dest="$2"
+    if [[ ! -e "$src" ]]; then
+        echo "aviso: no existe $src, no se enlaza $dest." >&2
+        return
+    fi
     if [[ -L "$dest" && "$(readlink -f "$dest")" == "$src" ]]; then
         echo "  ya enlazado: $dest"
         return
@@ -182,6 +186,12 @@ if [[ ! -d "$HOME/.oh-my-zsh" ]]; then
         done
         echo "Instalando Oh My Zsh..."
         KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+        # Si la descarga falló, el comando de arriba sale en 0 igualmente
+        # (sh -c "" no falla), así que se verifica que quedó instalado.
+        if [[ ! -f "$HOME/.oh-my-zsh/oh-my-zsh.sh" ]]; then
+            echo "Error: no se pudo instalar Oh My Zsh (revisa tu conexión e inténtalo de nuevo)." >&2
+            exit 1
+        fi
     fi
 fi
 

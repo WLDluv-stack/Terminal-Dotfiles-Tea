@@ -23,6 +23,14 @@ plugins=(
     zsh-history-substring-search
 )
 
+# Si Oh My Zsh no está instalado, avisar claro en vez de soltar
+# "no existe el archivo" al cargar el .zshrc.
+if [[ ! -f "$ZSH/oh-my-zsh.sh" ]]; then
+    echo "Oh My Zsh no está instalado ($ZSH/oh-my-zsh.sh no existe)." >&2
+    echo "Instálalo con: bash ~/dotfiles/install.sh" >&2
+    return 1 2>/dev/null || exit 1
+fi
+
 source $ZSH/oh-my-zsh.sh
 
 bindkey '^[[A' history-substring-search-up

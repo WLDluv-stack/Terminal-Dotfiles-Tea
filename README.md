@@ -84,7 +84,7 @@ Al final reconstruye la caché de fuentes para que la 0xProto se vea desde el pr
 bash uninstall.sh
 ```
 
-Quita los enlaces hacia el repo y restaura el respaldo más reciente de `~/.local/share/dotfiles-backup/` (el respaldo se conserva). Pide confirmación; usa `bash uninstall.sh --si` para saltarla. No desinstala paquetes ni Oh My Zsh.
+Quita los enlaces hacia el repo y restaura el respaldo más reciente de `~/.local/share/dotfiles-backup/` (el respaldo se conserva). Pide confirmación; usa `bash uninstall.sh --si` para saltarla. No desinstala paquetes ni Oh My Zsh, ni cambia la shell por defecto (si es zsh, sigue siéndolo).
 
 ## 📝 Notas
 
