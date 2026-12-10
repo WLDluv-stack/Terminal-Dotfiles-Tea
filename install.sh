@@ -238,6 +238,38 @@ printf '  - %s\n' "${LOG_OK[@]}"
 echo
 if [[ "$DRY" == true ]]; then
     echo "Fin del modo de prueba."
+    if command -v zsh >/dev/null 2>&1 && [[ "$SHELL" != "$(command -v zsh)" ]]; then
+        echo "Se preguntaría si quieres que zsh sea tu shell por defecto (chsh -s \$(which zsh))."
+    fi
 else
-    echo "Recarga la configuracion con: source ~/.zshrc"
+    # El .zshrc solo funciona en zsh: si la shell por defecto sigue siendo
+    # otra (bash), entrar a zsh es el último paso. Se pregunta para no
+    # cambiar la shell de inicio sin permiso.
+    ZSH_BIN="$(command -v zsh || true)"
+    if [[ -z "$ZSH_BIN" ]]; then
+        echo "aviso: zsh no está instalado; instálalo para usar estos dotfiles."
+    elif [[ "$SHELL" != "$ZSH_BIN" ]]; then
+        echo "Tu shell por defecto sigue siendo $SHELL, no zsh."
+        printf "¿La cambio a zsh con chsh? [S/n] "
+        if ! read -r answer; then
+            answer="n"
+        fi
+        case "$answer" in
+            n|N|no|No|NO)
+                echo "No se cambió. Entra a zsh con: zsh"
+                echo "Y ahí recarga con: source ~/.zshrc"
+                ;;
+            *)
+                if chsh -s "$ZSH_BIN"; then
+                    echo "Listo: zsh ya es tu shell por defecto."
+                    echo "Cierra y vuelve a abrir la terminal para que tome efecto."
+                else
+                    echo "No se pudo cambiar la shell. Hazlo a mano con: chsh -s $ZSH_BIN"
+                    echo "O entra a zsh con: zsh"
+                fi
+                ;;
+        esac
+    else
+        echo "Recarga la configuracion con: source ~/.zshrc"
+    fi
 fi

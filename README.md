@@ -23,11 +23,14 @@ cd ~/dotfiles
 bash install.sh
 ```
 
-Después recarga la terminal:
+Al final, el instalador pregunta si quieres que **zsh sea tu shell por defecto** (con `chsh`). Si dices que sí, cierra y vuelve a abrir la terminal para que tome efecto. Si dices que no, entra a zsh y recarga ahí:
 
 ```bash
+zsh
 source ~/.zshrc
 ```
+
+> El `.zshrc` es solo para zsh: no lo cargues con `source ~/.zshrc` estando en bash, porque la sintaxis de zsh no funciona ahí. Si lo haces por error, el propio `.zshrc` te avisa y se detiene en lugar de soltar errores.
 
 > El instalador crea *symlinks* hacia el repositorio. Si el destino ya existe, lo respalda en una carpeta con fecha y hora en `~/.local/share/dotfiles-backup/`. Puedes previsualizar los cambios sin tocar nada con `bash install.sh --dry-run`. El archivo no tiene permiso de ejecución en el repo, por eso se corre con `bash install.sh`.
 
